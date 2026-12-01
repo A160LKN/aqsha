@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml)
 
-**Русский** · [English](README.en.md)
+[EN](README.en.md)
 
 Два сервиса переводят деньги между счетами через Kafka. Главное в проекте — тесты, которые доказывают, что перевод проходит **ровно один раз**: при повторной доставке события, падении сервиса посреди обработки, недоступной Kafka и одновременных запросах. _Ақша_ по-казахски — «деньги».
 

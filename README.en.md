@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml)
 
-[Русский](README.md) · **English**
+[RU](README.md)
 
 Two services move money between accounts through Kafka. The point of the project is the test suite proving that a transfer happens **exactly once**: under redelivered events, a service crashing mid-processing, Kafka being down and concurrent requests. _Aqsha_ means "money" in Kazakh.
 
