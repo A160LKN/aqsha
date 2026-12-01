@@ -1,6 +1,6 @@
 # Aqsha — платёжные микросервисы на Go: gRPC, Kafka, Kubernetes
 
-[![CI](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml)
+[![CI](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-3d5f8a)](LICENSE)
 
 [EN](README.en.md)
 
@@ -19,6 +19,13 @@ flowchart LR
     K2 --> P
     L -. битые события .-> DLQ[[DLQ]]
 ```
+
+## О проекте
+
+- **Назначение:** платёжные микросервисы, проводящие перевод ровно один раз.
+- **Какую задачу решает:** дубли событий, падения сервисов и одновременные запросы не должны приводить к двойному списанию или потере денег.
+- **Для кого:** бэкенд-разработчики и QA распределённых систем.
+- **Статус:** завершён; CI с Kubernetes (kind), хаос-тестом и нагрузкой.
 
 ## Как это устроено
 
@@ -111,3 +118,9 @@ docs/testing/     тест-стратегия, ПМИ, протокол, раз�
 4. **Kubernetes** — образ загружается в кластер kind, развёртывание через kustomize, E2E и хаос-тест в кластере.
 
 Тот же конвейер для GitLab — [`.gitlab-ci.yml`](.gitlab-ci.yml).
+
+## Авторство и лицензия
+
+© 2026 Айбол Казбаев. Исходный код открыт по лицензии MIT ([LICENSE](LICENSE)): его можно использовать, изменять и распространять при сохранении уведомления об авторских правах. Название проекта и его оформление лицензией не передаются.
+
+Вопросы и предложения — [aibolkazbayev@gmail.com](mailto:aibolkazbayev@gmail.com) · [LinkedIn](https://www.linkedin.com/in/aibolkazbayev/). Об уязвимостях — по [политике безопасности](SECURITY.md).

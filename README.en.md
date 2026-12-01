@@ -1,6 +1,6 @@
 # Aqsha — payment microservices in Go: gRPC, Kafka, Kubernetes
 
-[![CI](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml)
+[![CI](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/A160LKN/aqsha/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-3d5f8a)](LICENSE)
 
 [RU](README.md)
 
@@ -19,6 +19,13 @@ flowchart LR
     K2 --> P
     L -. poison events .-> DLQ[[DLQ]]
 ```
+
+## About
+
+- **Purpose:** Payment microservices that apply a transfer exactly once.
+- **Problem it solves:** Duplicate events, crashes and concurrent requests must never charge twice or lose money.
+- **Who it is for:** Backend developers and QA engineers working on distributed systems.
+- **Status:** Complete; CI with Kubernetes (kind), a chaos test and load tests.
 
 ## How it works
 
@@ -79,3 +86,9 @@ Without Docker: `go run ./cmd/devkafka` starts an in-memory Kafka on port 9092 t
 4. **Kubernetes** — the image is loaded into a kind cluster, deployed with kustomize, E2E and chaos test in the cluster.
 
 The same pipeline for GitLab — [`.gitlab-ci.yml`](.gitlab-ci.yml).
+
+## Authorship and license
+
+© 2026 Aibol Kazbayev. The source code is available under the MIT License ([LICENSE](LICENSE)): you may use, modify and distribute it provided the copyright notice is kept. The project name and visual identity are not licensed.
+
+Questions and suggestions — [aibolkazbayev@gmail.com](mailto:aibolkazbayev@gmail.com) · [LinkedIn](https://www.linkedin.com/in/aibolkazbayev/). Vulnerabilities — see the [security policy](SECURITY.md).
