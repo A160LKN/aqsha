@@ -175,6 +175,9 @@ func (c *Consumer) Run(ctx context.Context) {
 	for {
 		fetches := c.Kafka.PollFetches(ctx)
 		if ctx.Err() != nil {
+			// С BlockRebalanceOnPoll даже опрос, вернувший только ошибку, держит ребалансировку
+			// (franz-go ≥ 1.20.7). Без AllowRebalance Close() не сможет выйти из группы и зависнет.
+			c.Kafka.AllowRebalance()
 			return
 		}
 		fetches.EachError(func(t string, p int32, err error) {
