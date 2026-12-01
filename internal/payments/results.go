@@ -61,6 +61,9 @@ func (r *Results) Run(ctx context.Context) {
 	for {
 		fetches := r.Kafka.PollFetches(ctx)
 		if ctx.Err() != nil {
+			// С BlockRebalanceOnPoll даже опрос, вернувший только ошибку, держит ребалансировку
+			// (franz-go ≥ 1.20.7). Без AllowRebalance Close() не сможет выйти из группы и зависнет.
+			r.Kafka.AllowRebalance()
 			return
 		}
 		var done []*kgo.Record
