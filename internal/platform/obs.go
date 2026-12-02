@@ -31,9 +31,13 @@ func Trace(ctx context.Context) string {
 	return id
 }
 
+// Version — версия сборки. Единственный источник — файл VERSION в корне репозитория;
+// в образ попадает через -ldflags "-X github.com/A160LKN/aqsha/internal/platform.Version=…" (см. Dockerfile).
+var Version = "dev"
+
 // NewLogger — JSON-логи в stdout: их собирает любой стек (Loki, ELK, kubectl logs).
 func NewLogger(service string) *slog.Logger {
-	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})).With("service", service)
+	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})).With("service", service, "version", Version)
 }
 
 var rpcDuration = promauto.NewHistogramVec(prometheus.HistogramOpts{

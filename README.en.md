@@ -87,6 +87,15 @@ Without Docker: `go run ./cmd/devkafka` starts an in-memory Kafka on port 9092 t
 
 The same pipeline for GitLab — [`.gitlab-ci.yml`](.gitlab-ci.yml).
 
+## Versions and releases
+
+Versions follow [Semantic Versioning](https://semver.org/): **MAJOR** — incompatible changes to the API, Kafka events, configuration or database schema (for example, a new required environment variable); **MINOR** — backward-compatible features; **PATCH** — fixes that keep API behaviour.
+
+- The single source of the version is the [`VERSION`](VERSION) file. The image gets it at build time via `-ldflags`, and the services write it to every log line (`version` field); with `go run` the version is `dev`.
+- Every user-facing change goes into [CHANGELOG.md](CHANGELOG.md) (in Russian): latest version first, categories Added / Changed / Improved / Fixed / Removed / Security / Performance (non-empty only), technical details in `<details>`. Secrets and unfixed vulnerabilities never go into the log.
+- To release, bump `VERSION` and add a `## [X.Y.Z] — YYYY-MM-DD` section to the CHANGELOG in one PR. After the merge into `main`, the [`release.yml`](.github/workflows/release.yml) workflow creates the `vX.Y.Z` tag and a GitHub release with that section unless the tag already exists. A version with a suffix (`2.1.0-rc.1`) is published as a pre-release.
+- Tags are never moved or deleted: a fix to a released version is a new version.
+
 ## Authorship and license
 
 © 2026 Aibol Kazbayev. The source code is available under the MIT License ([LICENSE](LICENSE)): you may use, modify and distribute it provided the copyright notice is kept. The project name and visual identity are not licensed.
