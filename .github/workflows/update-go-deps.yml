@@ -1,7 +1,7 @@
 name: Обновление Go и уязвимых зависимостей
 
 # Запускается вручную: поднимает версию Go в go.mod и обновляет модули, в которых govulncheck нашёл уязвимости.
-# Изменения проходят сборку, тесты и govulncheck и только потом попадают в main.
+# Изменения проходят сборку, тесты и govulncheck и попадают в ветку, из которой запущено обновление; дальше — обычный PR.
 on:
   workflow_dispatch:
 
@@ -11,6 +11,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-24.04
+    if: github.ref_name != github.event.repository.default_branch
     services:
       postgres:
         image: postgres:17-alpine
@@ -28,6 +29,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27"
+          check-latest: true
       - name: Обновить Go и модули
         run: |
           go mod edit -go=1.27
@@ -41,10 +43,10 @@ jobs:
           go test -race -count=1 ./...
       - name: Уязвимостей не осталось (govulncheck)
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
-      - name: Закоммитить в main
+      - name: Закоммитить в ветку запуска
         run: |
           git config user.name "a160l"
-          git config user.email "aibolkazbayev@gmail.com"
+          git config user.email "316454122+A160LKN@users.noreply.github.com"
           git add go.mod go.sum
           git diff --cached --quiet && { echo "Обновлять нечего"; exit 0; }
           git commit -m "Go 1.27 and patched grpc, x/net, x/text, pgx, compress (govulncheck findings)"
