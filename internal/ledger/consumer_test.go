@@ -411,7 +411,7 @@ func TestConstraintViolationGoesToDLQAndPartitionMovesOn(t *testing.T) {
 		CREATE TRIGGER reject_cursed BEFORE UPDATE ON accounts FOR EACH ROW EXECUTE FUNCTION reject_cursed();`)
 	require.NoError(t, err)
 
-	bad, _ := event(t, a, cursed, 10_00)
+	bad, badEvent := event(t, a, cursed, 10_00)
 	good, _ := event(t, a, b, 30_00)
 	require.NoError(t, testutil.Client(t, brokers, "").ProduceSync(context.Background(), bad, good).FirstErr())
 
@@ -426,6 +426,28 @@ func TestConstraintViolationGoesToDLQAndPartitionMovesOn(t *testing.T) {
 	dlq := testutil.ReadAll(t, brokers, platform.TopicTransferDLQ, 1, 10*time.Second)
 	require.Len(t, dlq, 1)
 	assert.Contains(t, platform.HeaderValue(dlq[0], "error"), "счёт закрыт")
+
+	// Клиент узнаёт исход: без этого перевод навсегда остался бы PENDING
+	var rejected []*eventsv1.TransferResult
+	testutil.Eventually(t, func() bool {
+		rejected = nil
+		for _, r := range f.results(t) {
+			if r.GetTransferId() == badEvent.GetTransferId() {
+				rejected = append(rejected, r)
+			}
+		}
+		return len(rejected) > 0
+	}, "итог отвергнутого перевода отправлен")
+	require.Len(t, rejected, 1)
+	assert.Equal(t, eventsv1.TransferResult_OUTCOME_FAILED, rejected[0].GetOutcome())
+	assert.Equal(t, "rejected", rejected[0].GetFailureReason())
+
+	// Событие вернули из DLQ, когда причина устранена: клиенту уже сказали FAILED — деньги двигаться не должны
+	_, err = f.pool.Exec(context.Background(), `DROP TRIGGER reject_cursed ON accounts`)
+	require.NoError(t, err)
+	require.NoError(t, f.c.Handle(context.Background(), dlq[0]))
+	assert.EqualValues(t, 70_00, f.balance(t, a))
+	assert.Zero(t, f.balance(t, cursed))
 }
 
 func closedPool(t *testing.T) *pgxpool.Pool {

@@ -16,6 +16,13 @@ spec:
         - name: ledger
           image: aqsha:ci
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532 # nonroot в образе distroless; имя пользователя Kubernetes проверить не может
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+            seccompProfile: { type: RuntimeDefault }
           args: ["ledger"]
           env:
             - { name: DATABASE_URL, value: "postgres://aqsha:aqsha@postgres:5432/ledger" }
@@ -65,6 +72,13 @@ spec:
         - name: payments
           image: aqsha:ci
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532 # nonroot в образе distroless; имя пользователя Kubernetes проверить не может
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+            seccompProfile: { type: RuntimeDefault }
           args: ["payments"]
           env:
             - { name: DATABASE_URL, value: "postgres://aqsha:aqsha@postgres:5432/payments" }

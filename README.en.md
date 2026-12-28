@@ -33,7 +33,7 @@ flowchart LR
 - **ledger** applies the transfer: locks both accounts in id order (opposite transfers never deadlock), checks the balance, writes ledger entries. The event id is stored in the same transaction, so **a redelivered event changes nothing**.
 - The outcome comes back as an event; payments only moves a status out of `pending`, so a late duplicate cannot overwrite the result.
 - The message key is the debited account: transfers from one account land in one partition and are processed in order.
-- A malformed event goes to a **DLQ** with the reason; a transient error (database down) is retried with growing backoff.
+- A malformed event goes to a **DLQ** with the reason and the transfer becomes `FAILED`; a transient error (database down) is retried with growing backoff.
 - **Idempotency key**: a client retrying after a dropped connection gets the same transfer; the same key with a different amount is `ALREADY_EXISTS`.
 - Every request has a `trace_id`: returned to the client, written to JSON logs and carried in Kafka headers, so the whole path of a transfer through both services can be traced.
 

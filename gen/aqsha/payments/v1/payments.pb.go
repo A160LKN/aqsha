@@ -80,7 +80,7 @@ type Transfer struct {
 	ToAccount   string                 `protobuf:"bytes,3,opt,name=to_account,json=toAccount,proto3" json:"to_account,omitempty"`
 	AmountTiyn  int64                  `protobuf:"varint,4,opt,name=amount_tiyn,json=amountTiyn,proto3" json:"amount_tiyn,omitempty"`
 	Status      TransferStatus         `protobuf:"varint,5,opt,name=status,proto3,enum=aqsha.payments.v1.TransferStatus" json:"status,omitempty"`
-	// Причина отказа для FAILED: insufficient_funds, account_not_found.
+	// Причина отказа для FAILED: insufficient_funds, account_not_found, rejected.
 	FailureReason string `protobuf:"bytes,6,opt,name=failure_reason,json=failureReason,proto3" json:"failure_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
