@@ -6,7 +6,7 @@
 
 Two services move money between accounts through Kafka. The point of the project is the test suite proving that a transfer happens **exactly once**: under redelivered events, a service crashing mid-processing, Kafka being down and concurrent requests. _Aqsha_ means "money" in Kazakh.
 
-**Stack:** Go 1.27, gRPC + protobuf (buf), Apache Kafka (franz-go), PostgreSQL (pgx), Prometheus, Grafana, Docker, Kubernetes · **Tests:** Go + Testify, kfake, bufconn, k6 · **CI:** GitHub Actions, GitLab CI
+**Stack:** Go 1.27, gRPC + protobuf (buf), Apache Kafka (franz-go), PostgreSQL (pgx), Prometheus, Grafana, Docker, Kubernetes · **Tests:** Go + Testify, kfake, bufconn, k6 · **CI:** GitHub Actions
 
 ```mermaid
 flowchart LR
@@ -84,8 +84,6 @@ Without Docker: `go run ./cmd/devkafka` starts an in-memory Kafka on port 9092 t
 2. **Tests** — every level on PostgreSQL with `-race` and a coverage threshold.
 3. **E2E** — Docker Compose with Kafka 3.9: E2E, chaos test, k6 load.
 4. **Kubernetes** — the image is loaded into a kind cluster, deployed with kustomize, E2E and chaos test in the cluster.
-
-The same pipeline for GitLab — [`.gitlab-ci.yml`](.gitlab-ci.yml).
 
 ## Versions and releases
 

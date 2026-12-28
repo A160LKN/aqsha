@@ -6,7 +6,7 @@
 
 Два сервиса переводят деньги между счетами через Kafka. Главное в проекте — тесты, которые доказывают, что перевод проходит **ровно один раз**: при повторной доставке события, падении сервиса посреди обработки, недоступной Kafka и одновременных запросах. _Ақша_ по-казахски — «деньги».
 
-**Стек:** Go 1.27, gRPC + protobuf (buf), Apache Kafka (franz-go), PostgreSQL (pgx), Prometheus, Grafana, Docker, Kubernetes · **Тесты:** Go + Testify, kfake, bufconn, k6 · **CI:** GitHub Actions, GitLab CI
+**Стек:** Go 1.27, gRPC + protobuf (buf), Apache Kafka (franz-go), PostgreSQL (pgx), Prometheus, Grafana, Docker, Kubernetes · **Тесты:** Go + Testify, kfake, bufconn, k6 · **CI:** GitHub Actions
 
 ```mermaid
 flowchart LR
@@ -116,8 +116,6 @@ docs/testing/     тест-стратегия, ПМИ, протокол, раз�
 2. **Тесты** — все уровни на PostgreSQL с `-race` и порогом покрытия.
 3. **E2E** — Docker Compose с Kafka 3.9: E2E, хаос-тест, нагрузка k6.
 4. **Kubernetes** — образ загружается в кластер kind, развёртывание через kustomize, E2E и хаос-тест в кластере.
-
-Тот же конвейер для GitLab — [`.gitlab-ci.yml`](.gitlab-ci.yml).
 
 ## Версии и релизы
 

@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
+          check-latest: true # исправления безопасности Go нужны сразу, а не когда обновится образ раннера
       - uses: bufbuild/buf-action@v1
         with:
           setup_only: true
@@ -67,6 +68,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
+          check-latest: true # исправления безопасности Go нужны сразу, а не когда обновится образ раннера
       - name: Тесты с race-детектором и порогом покрытия
         run: ./scripts/coverage.sh
       - name: Отчёт о покрытии
@@ -88,6 +90,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
+          check-latest: true # исправления безопасности Go нужны сразу, а не когда обновится образ раннера
       - name: Поднять PostgreSQL, Kafka и оба сервиса
         run: docker compose up --build --detach --wait
       - name: E2E и хаос-тест (остановка сервиса счетов посреди переводов)
@@ -112,6 +115,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
+          check-latest: true # исправления безопасности Go нужны сразу, а не когда обновится образ раннера
       - uses: helm/kind-action@v1
         with:
           cluster_name: aqsha
