@@ -24,6 +24,8 @@ import (
 const (
 	ReasonInsufficientFunds = "insufficient_funds"
 	ReasonAccountNotFound   = "account_not_found"
+	// ReasonRejected — событие ушло в DLQ: перевод не проведён и сам уже не проведётся
+	ReasonRejected = "rejected"
 )
 
 // ErrPoison — событие, которое нельзя обработать ни сейчас, ни после повтора: битое или с неверными данными.
@@ -209,6 +211,7 @@ func (c *Consumer) handleWithRetry(ctx context.Context, rec *kgo.Record) {
 		}
 		if IsPermanent(err) {
 			c.toDLQ(ctx, rec, err)
+			c.reject(ctx, rec)
 			return
 		}
 		// Долгий сбой — уже не «моргнула сеть»: после 10 попыток пишем ошибкой, чтобы её заметили
@@ -244,4 +247,57 @@ func (c *Consumer) toDLQ(ctx context.Context, rec *kgo.Record, cause error) {
 	}
 	c.Log.Error("событие отправлено в DLQ", "err", cause, "partition", rec.Partition, "offset", rec.Offset,
 		"trace_id", platform.HeaderValue(rec, platform.TraceHeader))
+}
+
+// reject сообщает клиенту исход перевода, чьё событие ушло в DLQ: без этого он навсегда остался бы PENDING.
+//
+// event_id записывается в processed_events в той же транзакции, что и отказ. Поэтому событие, которое
+// вручную вернули из DLQ в топик, уже не сдвинет деньги по переводу, о котором клиенту сказали FAILED.
+// Из совсем битого события перевод не узнать — оно остаётся только в DLQ.
+func (c *Consumer) reject(ctx context.Context, rec *kgo.Record) {
+	var ev eventsv1.TransferRequested
+	if err := proto.Unmarshal(rec.Value, &ev); err != nil || ev.GetEventId() == "" || ev.GetTransferId() == "" {
+		return
+	}
+	ctx = platform.WithTrace(ctx, platform.HeaderValue(rec, platform.TraceHeader))
+	for {
+		err := c.saveRejection(ctx, &ev)
+		if err == nil {
+			return
+		}
+		c.Log.ErrorContext(ctx, "не удалось записать отказ", "err", err, "transfer_id", ev.GetTransferId())
+		if IsPermanent(err) {
+			return
+		}
+		// Остановка сервиса не ждёт базу: смещение не зафиксировано, событие придёт снова после перезапуска
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Second):
+		}
+	}
+}
+
+func (c *Consumer) saveRejection(ctx context.Context, ev *eventsv1.TransferRequested) error {
+	tx, err := c.Pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx) //nolint:errcheck
+	tag, err := tx.Exec(ctx, `INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING`, ev.GetEventId())
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return nil // исход уже сообщён
+	}
+	res, err := proto.Marshal(&eventsv1.TransferResult{EventId: platform.NewUUID(), TransferId: ev.GetTransferId(),
+		Outcome: eventsv1.TransferResult_OUTCOME_FAILED, FailureReason: ReasonRejected})
+	if err != nil {
+		return err
+	}
+	if err := outbox.Add(ctx, tx, platform.TopicTransferResults, ev.GetTransferId(), res); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
